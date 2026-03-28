@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Frazzo Media — Digital Creative Agency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#050507;--bg2:#0a0a0f;--surface:#0f0f16;--border:rgba(255,255,255,0.06);
+  --text:#f2f0ff;--muted:#5a5870;--accent:#7c3aff;--accent-glow:rgba(124,58,255,0.35);
+  --hot:#ff2d6b;--hot-glow:rgba(255,45,107,0.3);--lime:#b8ff3c;--lime-glow:rgba(184,255,60,0.25);
+  --cyan:#00e5ff;--font-display:'Bebas Neue',sans-serif;--font-body:'Outfit',sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden;cursor:none;}
+body.loading{overflow:hidden;}
+
+/* CURSOR */
+#cur{position:fixed;width:8px;height:8px;background:var(--lime);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .25s,height .25s;mix-blend-mode:difference;}
+#cur-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(184,255,60,.4);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .3s,height .3s;}
+body:has(a:hover) #cur,body:has(button:hover) #cur{width:14px;height:14px;}
+body:has(a:hover) #cur-ring,body:has(button:hover) #cur-ring{width:48px;height:48px;border-color:rgba(124,58,255,.5);}
+
+/* PRELOADER */
+#preloader{position:fixed;inset:0;z-index:99990;background:#050507;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+.pre-bg-icons{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.pre-float-icon{position:absolute;font-size:120px;opacity:0;animation:floatIcon 4s ease forwards;filter:blur(1px);}
+.pre-float-icon:nth-child(1){top:8%;left:6%;font-size:90px;animation-delay:.1s;color:rgba(124,58,255,.18);transform:rotate(-15deg);}
+.pre-float-icon:nth-child(2){top:12%;right:8%;font-size:110px;animation-delay:.25s;color:rgba(255,45,107,.15);transform:rotate(10deg);}
+.pre-float-icon:nth-child(3){bottom:15%;left:10%;font-size:80px;animation-delay:.4s;color:rgba(0,229,255,.12);transform:rotate(20deg);}
+.pre-float-icon:nth-child(4){bottom:10%;right:6%;font-size:100px;animation-delay:.3s;color:rgba(184,255,60,.15);transform:rotate(-8deg);}
+.pre-float-icon:nth-child(5){top:45%;left:3%;font-size:70px;animation-delay:.5s;color:rgba(124,58,255,.1);}
+.pre-float-icon:nth-child(6){top:40%;right:4%;font-size:75px;animation-delay:.45s;color:rgba(255,45,107,.1);}
+@keyframes floatIcon{0%{opacity:0;transform:translateY(20px) scale(.8);}40%{opacity:1;}100%{opacity:.6;transform:translateY(-8px) scale(1);}}
+
+.pre-logo-wrap{position:relative;z-index:2;text-align:center;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:20px;}
+.pre-logo-img{width:80px;height:80px;object-fit:contain;opacity:0;animation:logoReveal 1s .2s cubic-bezier(.16,1,.3,1) forwards;}
+.pre-logo{font-family:var(--font-display);font-size:clamp(72px,12vw,130px);letter-spacing:.08em;line-height:1;background:linear-gradient(135deg,#f2f0ff 0%,#b8ff3c 40%,#7c3aff 70%,#ff2d6b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:logoReveal 1s cubic-bezier(.16,1,.3,1) forwards;opacity:0;transform:translateY(40px);}
+@keyframes logoReveal{to{opacity:1;transform:translateY(0);}}
+.pre-tagline{font-family:var(--font-mono);font-size:13px;letter-spacing:.2em;color:var(--muted);margin-top:10px;opacity:0;animation:fadeUp .6s .8s ease forwards;text-align:center;}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}from{opacity:0;transform:translateY(12px);}}
+.pre-bar-wrap{width:min(340px,80vw);position:relative;z-index:2;margin-top:32px;}
+.pre-bar-track{width:100%;height:2px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;}
+.pre-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--hot),var(--lime));border-radius:99px;width:0%;box-shadow:0 0 12px var(--lime);}
+.pre-counter{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:10px;text-align:right;letter-spacing:.1em;}
+.pre-exit{animation:preExit .8s cubic-bezier(.7,0,.3,1) forwards;}
+@keyframes preExit{0%{opacity:1;transform:scale(1);}50%{opacity:1;transform:scale(1.04);}100%{opacity:0;transform:scale(.96);pointer-events:none;}}
+
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.028;pointer-events:none;z-index:9990;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:16px 48px;transition:background .4s,border-color .4s,backdrop-filter .4s;border-bottom:1px solid transparent;}
+nav.scrolled{background:rgba(5,5,7,.88);backdrop-filter:blur(20px);border-color:var(--border);}
+.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none;}
+.nav-logo-img{width:38px;height:38px;object-fit:contain;}
+.nav-logo-text{font-family:var(--font-display);font-size:24px;letter-spacing:.06em;color:var(--text);}
+.nav-logo-text .dot{color:var(--lime);}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-cta{font-family:var(--font-body);font-weight:700;font-size:13px;padding:10px 24px;background:var(--lime);color:#050507;text-decoration:none;letter-spacing:.04em;transition:transform .2s,box-shadow .2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--lime-glow);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 48px 80px;position:relative;overflow:hidden;}
+.hero-grid-bg{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(124,58,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,255,.04) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 70% at 50% 50%,black 30%,transparent 100%);}
+.hero-orbs{position:absolute;inset:0;pointer-events:none;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orbFloat 8s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:rgba(124,58,255,.12);top:-100px;right:-100px;}
+.orb2{width:400px;height:400px;background:rgba(255,45,107,.08);bottom:0;left:-80px;animation-delay:-3s;}
+.orb3{width:300px;height:300px;background:rgba(184,255,60,.06);top:40%;left:40%;animation-delay:-5s;}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1);}to{transform:translate(30px,20px) scale(1.08);}}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:28px;width:fit-content;}
+.hero-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--lime);animation:blink 1.8s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.hero-h1{font-family:var(--font-display);font-size:clamp(56px,9.5vw,148px);line-height:.88;letter-spacing:.02em;position:relative;z-index:1;max-width:1000px;}
+.hero-h1 .line2{display:block;-webkit-text-stroke:1px rgba(242,240,255,.2);color:transparent;}
+.hero-h1 .line3{display:block;color:var(--lime);}
+.hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;margin-top:52px;gap:32px;flex-wrap:wrap;position:relative;z-index:1;}
+.hero-desc{max-width:340px;font-size:15px;line-height:1.75;color:var(--muted);}
+.hero-desc strong{color:var(--text);font-weight:500;}
+.hero-btns{display:flex;gap:14px;align-items:center;}
+.btn-main{font-family:var(--font-body);font-weight:700;font-size:14px;padding:15px 34px;background:var(--accent);color:#fff;text-decoration:none;display:inline-block;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);transition:transform .2s,box-shadow .2s;}
+.btn-main:hover{transform:translateY(-3px);box-shadow:0 14px 40px var(--accent-glow);}
+.btn-line{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding-bottom:2px;transition:color .2s,gap .2s,border-color .2s;cursor:none;}
+.btn-line:hover{color:var(--text);gap:14px;border-color:var(--muted);}
+.hero-counters{display:flex;gap:36px;}
+.hcount-val{font-family:var(--font-display);font-size:42px;letter-spacing:.02em;line-height:1;color:var(--text);}
+.hcount-val span{color:var(--lime);}
+.hcount-lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+/* TICKER */
+.ticker{background:var(--lime);padding:12px 0;overflow:hidden;white-space:nowrap;}
+.ticker-track{display:inline-flex;animation:tick 22s linear infinite;}
+.t-item{font-family:var(--font-display);font-size:15px;letter-spacing:.1em;color:#050507;padding:0 28px;}
+.t-sep{color:rgba(5,5,7,.3);}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* SECTIONS */
+section{padding:120px 48px;}
+.s-eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.s-eyebrow::before{content:'';display:block;width:20px;height:1px;background:var(--accent);}
+.s-title{font-family:var(--font-display);font-size:clamp(42px,5.5vw,80px);letter-spacing:.03em;line-height:.95;}
+
+/* SERVICES */
+#services{border-top:1px solid var(--border);}
+.services-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:64px;gap:32px;flex-wrap:wrap;}
+.services-sub{max-width:320px;font-size:14px;color:var(--muted);line-height:1.75;}
+.services-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);}
+.svc-card{background:var(--bg);padding:52px 44px 44px;position:relative;overflow:hidden;transition:background .3s;}
+.svc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--hot));transform:scaleX(0);transform-origin:left;transition:transform .5s ease;}
+.svc-card:hover{background:var(--surface);}
+.svc-card:hover::before{transform:scaleX(1);}
+.svc-num{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-bottom:24px;}
+.svc-icon{font-size:36px;margin-bottom:18px;display:block;}
+.svc-name{font-family:var(--font-display);font-size:30px;letter-spacing:.04em;margin-bottom:14px;}
+.svc-desc{font-size:14px;color:var(--muted);line-height:1.78;max-width:300px;}
+.svc-pills{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px;}
+.pill{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--border);color:var(--muted);transition:border-color .2s,color .2s;}
+.svc-card:hover .pill{border-color:rgba(124,58,255,.3);color:var(--text);}
+
+/* PORTFOLIO */
+#portfolio{border-top:1px solid var(--border);}
+.portfolio-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:52px;gap:32px;flex-wrap:wrap;}
+.port-tabs{display:flex;gap:4px;margin-bottom:40px;}
+.port-tab{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:8px 20px;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:none;transition:all .2s;}
+.port-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.port-tab:hover:not(.active){border-color:var(--muted);color:var(--text);}
+
+/* glow text — no button, just glowing label */
+.glow-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);text-shadow:0 0 14px var(--lime),0 0 30px rgba(184,255,60,.4);animation:glowPulse 2.5s ease-in-out infinite;}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 14px var(--lime),0 0 30px rgba(184,255,60,.4);}50%{text-shadow:0 0 24px var(--lime),0 0 50px rgba(184,255,60,.7),0 0 80px rgba(184,255,60,.3);}}
+
+.port-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.port-item{position:relative;overflow:hidden;cursor:none;background:var(--surface);}
+.port-item.wide{grid-column:span 2;}
+.port-item.tall{grid-row:span 2;}
+.port-thumb{width:100%;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:transform .6s ease;}
+.port-item.wide .port-thumb{aspect-ratio:32/10;}
+.port-item.tall .port-thumb{aspect-ratio:9/16;height:100%;}
+.port-item:hover .port-thumb{transform:scale(1.05);}
+
+/* Real images from Unsplash (free, no watermark) */
+.port-thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:block;}
+.thumb-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:30px 30px;z-index:1;}
+.port-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,5,7,.95) 0%,rgba(5,5,7,.3) 50%,transparent 100%);opacity:0;transition:opacity .4s;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;z-index:2;}
+.port-item:hover .port-overlay{opacity:1;}
+.port-cat{font-family:var(--font-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);margin-bottom:6px;}
+.port-title{font-family:var(--font-display);font-size:22px;letter-spacing:.04em;}
+.port-arrow{position:absolute;top:20px;right:20px;width:36px;height:36px;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:16px;color:#050507;transform:translate(8px,-8px) scale(.8);opacity:0;transition:all .3s;z-index:3;}
+.port-item:hover .port-arrow{transform:translate(0,0) scale(1);opacity:1;}
+
+/* MODAL / LIGHTBOX */
+#modal{position:fixed;inset:0;z-index:9000;background:rgba(5,5,7,.97);display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);}
+#modal.open{display:flex;}
+.modal-inner{position:relative;max-width:900px;width:90vw;max-height:90vh;animation:modalIn .35s cubic-bezier(.16,1,.3,1);}
+@keyframes modalIn{from{opacity:0;transform:scale(.93);}to{opacity:1;transform:scale(1);}}
+.modal-close{position:absolute;top:-44px;right:0;background:none;border:none;color:var(--muted);font-size:28px;cursor:none;transition:color .2s;font-family:var(--font-body);}
+.modal-close:hover{color:var(--text);}
+.modal-img{width:100%;max-height:80vh;object-fit:contain;display:block;}
+.modal-video{width:100%;aspect-ratio:16/9;border:none;}
+.modal-info{margin-top:16px;}
+.modal-cat{font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);}
+.modal-title{font-family:var(--font-display);font-size:28px;letter-spacing:.04em;margin-top:6px;}
+
+/* CASE STUDY */
+#case{border-top:1px solid var(--border);}
+.case-header{margin-bottom:72px;}
+.case-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;}
+.case-steps::before{content:'';position:absolute;top:28px;left:60px;right:60px;height:1px;background:linear-gradient(90deg,var(--accent),var(--hot),var(--lime));opacity:.3;z-index:0;}
+.case-step{padding:0 20px 0 0;position:relative;z-index:1;}
+.step-dot{width:56px;height:56px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:24px;transition:border-color .3s,background .3s;}
+.case-step:hover .step-dot{border-color:var(--accent);background:rgba(124,58,255,.12);color:var(--text);}
+.step-title{font-family:var(--font-display);font-size:22px;letter-spacing:.04em;margin-bottom:10px;}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.72;}
+
+/* ADS & LEADS */
+#ads{border-top:1px solid var(--border);background:var(--surface);}
+.ads-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.ads-left .s-title{margin-bottom:24px;}
+.ads-body{font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:20px;}
+.ads-body strong{color:var(--text);font-weight:500;}
+.ads-metrics{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px;}
+.ads-metric{padding:24px;border:1px solid var(--border);background:var(--bg);transition:border-color .3s;}
+.ads-metric:hover{border-color:rgba(184,255,60,.3);}
+.metric-val{font-family:var(--font-display);font-size:40px;letter-spacing:.03em;color:var(--lime);line-height:1;}
+.metric-lbl{font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.06em;}
+
+/* Leads image section */
+.ads-right{position:relative;}
+.ads-img-wrap{position:relative;overflow:hidden;border:1px solid var(--border);}
+.ads-img-wrap img{width:100%;display:block;object-fit:cover;max-height:420px;}
+.ads-img-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,255,.15),rgba(255,45,107,.1));pointer-events:none;}
+.ads-badge{position:absolute;bottom:20px;left:20px;background:rgba(5,5,7,.9);border:1px solid var(--lime);padding:12px 18px;backdrop-filter:blur(8px);}
+.ads-badge-val{font-family:var(--font-display);font-size:28px;color:var(--lime);letter-spacing:.04em;}
+.ads-badge-lbl{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+.ads-platform-bar{margin-top:24px;}
+.ads-visual-title{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.ad-platform{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);}
+.ad-platform:last-child{border-bottom:none;}
+.ap-icon{font-size:20px;width:32px;flex-shrink:0;}
+.ap-name{font-weight:600;font-size:13px;flex:1;}
+.ap-bar-wrap{flex:2;height:4px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;}
+.ap-bar{height:100%;border-radius:99px;}
+.ap-bar.b1{width:88%;background:linear-gradient(90deg,var(--accent),var(--hot));}
+.ap-bar.b2{width:72%;background:linear-gradient(90deg,var(--hot),var(--lime));}
+.ap-bar.b3{width:94%;background:linear-gradient(90deg,var(--lime),var(--cyan));}
+.ap-bar.b4{width:60%;background:linear-gradient(90deg,var(--cyan),var(--accent));}
+.ap-roas{font-family:var(--font-mono);font-size:12px;color:var(--lime);width:48px;text-align:right;}
+
+/* TESTIMONIALS */
+#testimonials{border-top:1px solid var(--border);}
+.testi-head{margin-bottom:60px;}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.testi-card{background:var(--surface);border:1px solid var(--border);padding:36px;transition:border-color .3s,transform .3s;}
+.testi-card:hover{border-color:rgba(124,58,255,.3);transform:translateY(-4px);}
+.testi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+.t-stars{color:var(--lime);font-size:13px;letter-spacing:3px;}
+.t-quote-mark{font-family:var(--font-display);font-size:64px;color:rgba(124,58,255,.2);line-height:.6;}
+.t-body{font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:28px;}
+.t-body strong{color:var(--text);font-weight:500;}
+.t-author{display:flex;align-items:center;gap:14px;}
+.t-ava{width:40px;height:40px;border-radius:50%;font-family:var(--font-display);font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ta1{background:linear-gradient(135deg,#7c3aff,#4010cc);color:#fff;}
+.ta2{background:linear-gradient(135deg,#ff2d6b,#cc0040);color:#fff;}
+.ta3{background:linear-gradient(135deg,#b8ff3c,#80cc00);color:#050507;}
+.t-name{font-family:var(--font-body);font-weight:600;font-size:14px;}
+.t-role{font-size:12px;color:var(--muted);}
+
+/* CTA / CONTACT */
+#contact{border-top:1px solid var(--border);text-align:center;position:relative;overflow:hidden;padding:140px 48px;}
+.cta-orb{position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(100px);background:rgba(124,58,255,.08);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.cta-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(124,58,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,255,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;mask-image:radial-gradient(ellipse 60% 60% at 50% 50%,black,transparent);}
+.cta-eyebrow{margin-bottom:24px;justify-content:center;}
+.cta-title{font-family:var(--font-display);font-size:clamp(48px,8vw,110px);letter-spacing:.03em;line-height:.92;margin-bottom:28px;position:relative;z-index:1;}
+.cta-title .grad{background:linear-gradient(90deg,#f2f0ff 0%,#b8ff3c 40%,#7c3aff 70%,#ff2d6b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cta-sub{font-size:15px;color:var(--muted);max-width:460px;margin:0 auto 48px;line-height:1.75;position:relative;z-index:1;}
+.cta-form{display:flex;gap:0;max-width:500px;margin:0 auto 32px;border:1px solid var(--border);position:relative;z-index:1;}
+.cta-form input{flex:1;background:transparent;border:none;outline:none;padding:18px 22px;font-family:var(--font-body);font-size:14px;color:var(--text);}
+.cta-form input::placeholder{color:var(--muted);}
+.cta-form button{background:var(--lime);color:#050507;border:none;padding:18px 28px;font-family:var(--font-body);font-weight:700;font-size:13px;cursor:none;white-space:nowrap;transition:background .2s;}
+.cta-form button:hover{background:#a8ee2c;}
+.cta-socials{display:flex;justify-content:center;gap:20px;position:relative;z-index:1;flex-wrap:wrap;}
+.cta-social{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:10px 20px;transition:border-color .2s,color .2s;}
+.cta-social:hover{border-color:var(--lime);color:var(--lime);}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+.foot-brand{display:flex;align-items:center;gap:10px;}
+.foot-logo-img{width:30px;height:30px;object-fit:contain;}
+.foot-logo{font-family:var(--font-display);font-size:20px;letter-spacing:.06em;}
+.foot-logo .dot{color:var(--lime);}
+.foot-links{display:flex;gap:28px;list-style:none;}
+.foot-links a{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s;}
+.foot-links a:hover{color:var(--text);}
+.foot-copy{font-size:12px;color:var(--muted);font-family:var(--font-mono);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:14px 24px;}
+  .nav-links{display:none;}
+  .hero{padding:0 24px 60px;}
+  section{padding:80px 24px;}
+  .hero-bottom{flex-direction:column;align-items:flex-start;}
+  .services-grid,.ads-inner{grid-template-columns:1fr;}
+  .port-grid{grid-template-columns:1fr;}
+  .port-item.wide,.port-item.tall{grid-column:unset;grid-row:unset;}
+  .port-item.wide .port-thumb,.port-item.tall .port-thumb{aspect-ratio:16/10;height:auto;}
+  .case-steps{grid-template-columns:1fr 1fr;gap:32px;}
+  .case-steps::before{display:none;}
+  .testi-grid{grid-template-columns:1fr;}
+  footer{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body class="loading">
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- MODAL LIGHTBOX -->
+<div id="modal">
+  <div class="modal-inner">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+    <div class="modal-info">
+      <div class="modal-cat" id="modalCat"></div>
+      <div class="modal-title" id="modalTitle"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="pre-bg-icons">
+    <div class="pre-float-icon">🎬</div>
+    <div class="pre-float-icon">📊</div>
+    <div class="pre-float-icon">🎯</div>
+    <div class="pre-float-icon">⚡</div>
+    <div class="pre-float-icon">🔥</div>
+    <div class="pre-float-icon">💎</div>
+  </div>
+  <div class="pre-logo-wrap">
+    <img class="pre-logo-img" src="frazzo-logo.png" alt="Frazzo"/>
+    <div class="pre-logo">FRAZZO</div>
+  </div>
+  <div class="pre-tagline">// DIGITAL CREATIVE AGENCY</div>
+  <div class="pre-bar-wrap">
+    <div class="pre-bar-track"><div class="pre-bar-fill" id="preBar"></div></div>
+    <div class="pre-counter" id="preCount">0%</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-brand">
+    <img class="nav-logo-img" src="frazzo-logo.png" alt="Frazzo Media"/>
+    <span class="nav-logo-text">FRAZZO<span class="dot">.</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#case">Strategy</a></li>
+    <li><a href="#ads">Ads & Leads</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Start Project</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+  <div class="hero-eyebrow reveal">Creative Agency — Available Worldwide</div>
+  <h1 class="hero-h1 reveal" style="transition-delay:.1s">
+    WE BUILD
+    <span class="line2">BRANDS THAT</span>
+    <span class="line3">HIT DIFFERENT.</span>
+  </h1>
+  <div class="hero-bottom reveal" style="transition-delay:.22s">
+    <p class="hero-desc">Frazzo Media crafts <strong>high-converting video content</strong>, motion graphics, AI-powered ads, and full digital marketing strategies — built to grow your brand fast.</p>
+    <div class="hero-btns">
+      <a href="#portfolio" class="btn-main">View Our Work</a>
+      <a href="#contact" class="btn-line">Let's Talk <span>→</span></a>
+    </div>
+    <div class="hero-counters">
+      <div><div class="hcount-val">50<span>+</span></div><div class="hcount-lbl">Projects</div></div>
+      <div><div class="hcount-val">30<span>+</span></div><div class="hcount-lbl">Clients</div></div>
+      <div><div class="hcount-val">4<span>×</span></div><div class="hcount-lbl">Avg. ROAS</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="t-item">Short-Form Video <span class="t-sep">✦</span></span>
+    <span class="t-item">Motion Graphics <span class="t-sep">✦</span></span>
+    <span class="t-item">Google Ads <span class="t-sep">✦</span></span>
+    <span class="t-item">Meta Ads <span class="t-sep">✦</span></span>
+    <span class="t-item">Social Media <span class="t-sep">✦</span></span>
+    <span class="t-item">Website Design <span class="t-sep">✦</span></span>
+    <span class="t-item">Figma & UI/UX <span class="t-sep">✦</span></span>
+    <span class="t-item">AI-Powered Content <span class="t-sep">✦</span></span>
+    <span class="t-item">SEO <span class="t-sep">✦</span></span>
+    <span class="t-item">Lead Generation <span class="t-sep">✦</span></span>
+    <span class="t-item">Short-Form Video <span class="t-sep">✦</span></span>
+    <span class="t-item">Motion Graphics <span class="t-sep">✦</span></span>
+    <span class="t-item">Google Ads <span class="t-sep">✦</span></span>
+    <span class="t-item">Meta Ads <span class="t-sep">✦</span></span>
+    <span class="t-item">Social Media <span class="t-sep">✦</span></span>
+    <span class="t-item">Website Design <span class="t-sep">✦</span></span>
+    <span class="t-item">Figma & UI/UX <span class="t-sep">✦</span></span>
+    <span class="t-item">AI-Powered Content <span class="t-sep">✦</span></span>
+    <span class="t-item">SEO <span class="t-sep">✦</span></span>
+    <span class="t-item">Lead Generation <span class="t-sep">✦</span></span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-top reveal">
+    <div><div class="s-eyebrow">What We Do</div><h2 class="s-title">OUR<br>SERVICES.</h2></div>
+    <p class="services-sub">Every service we offer is precision-engineered to turn attention into growth, and content into cash.</p>
+  </div>
+  <div class="services-grid reveal" style="transition-delay:.1s">
+    <div class="svc-card">
+      <div class="svc-num">01 / SERVICE</div><span class="svc-icon">🎬</span>
+      <div class="svc-name">VIDEO PRODUCTION</div>
+      <p class="svc-desc">Cinematic short-form and long-form videos, Reels, TikToks, and YouTube cuts engineered to stop the scroll and drive real action.</p>
+      <div class="svc-pills"><span class="pill">Reels</span><span class="pill">TikTok</span><span class="pill">YouTube</span><span class="pill">Motion</span></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">02 / SERVICE</div><span class="svc-icon">📱</span>
+      <div class="svc-name">SOCIAL MEDIA MARKETING</div>
+      <p class="svc-desc">End-to-end social strategy, content calendars, community management, and data-driven growth campaigns across every major platform.</p>
+      <div class="svc-pills"><span class="pill">Instagram</span><span class="pill">TikTok</span><span class="pill">LinkedIn</span><span class="pill">Strategy</span></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">03 / SERVICE</div><span class="svc-icon">🎯</span>
+      <div class="svc-name">SEO & PAID ADS</div>
+      <p class="svc-desc">Performance-first Google Ads, Meta campaigns, and SEO systems that put your brand in front of buyers at the exact moment they're ready to convert.</p>
+      <div class="svc-pills"><span class="pill">Google Ads</span><span class="pill">Meta Ads</span><span class="pill">SEO</span><span class="pill">Analytics</span></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">04 / SERVICE</div><span class="svc-icon">✦</span>
+      <div class="svc-name">DESIGN & CONTENT CREATION</div>
+      <p class="svc-desc">From Figma wireframes to full website builds and AI-powered ad creatives — visual assets that make your brand impossible to ignore.</p>
+      <div class="svc-pills"><span class="pill">Figma</span><span class="pill">Web Design</span><span class="pill">AI Ads</span><span class="pill">Branding</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="portfolio-top reveal">
+    <div><div class="s-eyebrow">Our Work</div><h2 class="s-title">SELECTED<br>PROJECTS.</h2></div>
+    <span class="glow-label">ALL PROJECTS ✦</span>
+  </div>
+  <div class="port-tabs reveal" style="transition-delay:.05s">
+    <button class="port-tab active" data-filter="all">All</button>
+    <button class="port-tab" data-filter="video">Video</button>
+    <button class="port-tab" data-filter="design">Design</button>
+    <button class="port-tab" data-filter="ads">Ads</button>
+  </div>
+  <div class="port-grid reveal" style="transition-delay:.12s">
+
+    <!-- 1: Wide - SaaS Website Design (Unsplash free image) -->
+    <div class="port-item wide" data-type="image" data-cat="Website Design" data-title="SaaS Landing Page — Figma to Code" data-src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&q=80">
+      <div class="port-thumb">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&q=80" alt="SaaS Website Design"/>
+        <div class="thumb-lines"></div>
+      </div>
+      <div class="port-overlay">
+        <div class="port-cat">Website Design</div>
+        <div class="port-title">SaaS Landing Page — Figma to Code</div>
+      </div>
+      <div class="port-arrow">↗</div>
+    </div>
+
+    <!-- 2: Video Reel placeholder (YouTube embed ready) -->
+    <div class="port-item" data-type="video" data-cat="Short-Form Content" data-title="Viral Reels — 2M+ Reach" data-video="https://www.youtube.com/embed/dQw4w9WgXcQ">
+      <div class="port-thumb">
+        <img src="https://images.unsplash.com/photo-1536240478700-b869ad10e2b6?w=600&q=80" alt="Video Reel"/>
+        <div class="thumb-lines"></div>
+      </div>
+      <div class="port-overlay">
+        <div class="port-cat">Short-Form Content</div>
+        <div class="port-title">Viral Reels — 2M+ Reach</div>
+      </div>
+      <div class="port-arrow">▶</div>
+    </div>
+
+    <!-- 3: Tall - UI/Figma Design -->
+    <div class="port-item tall" data-type="image" data-cat="Figma / UI Design" data-title="Mobile App UI — Figma Design System" data-src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80">
+      <div class="port-thumb">
+        <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80" alt="Figma UI Design"/>
+        <div class="thumb-lines"></div>
+      </div>
+      <div class="port-overlay">
+        <div class="port-cat">Figma / UI Design</div>
+        <div class="port-title">Mobile App UI — Figma Design System</div>
+      </div>
+      <div class="port-arrow">↗</div>
+    </div>
+
+    <!-- 4: Meta Ads Campaign -->
+    <div class="port-item" data-type="image" data-cat="Paid Ads" data-title="Meta Campaign — 4× ROAS" data-src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80">
+      <div class="port-thumb">
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80" alt="Meta Ads Campaign"/>
+        <div class="thumb-lines"></div>
+      </div>
+      <div class="port-overlay">
+        <div class="port-cat">Paid Ads</div>
+        <div class="port-title">Meta Campaign — 4× ROAS</div>
+      </div>
+      <div class="port-arrow">↗</div>
+    </div>
+
+    <!-- 5: Motion Graphics -->
+    <div class="port-item" data-type="video" data-cat="Motion Graphics" data-title="AI-Powered Product Ad" data-video="https://www.youtube.com/embed/dQw4w9WgXcQ">
+      <div class="port-thumb">
+        <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=600&q=80" alt="Motion Graphics"/>
+        <div class="thumb-lines"></div>
+      </div>
+      <div class="port-overlay">
+        <div class="port-cat">Motion Graphics</div>
+        <div class="port-title">AI-Powered Product Ad</div>
+      </div>
+      <div class="port-arrow">▶</div>
+    </div>
+
+    <!-- 6: Lead Gen -->
+    <div class="port-item" data-type="image" data-cat="Google Ads" data-title="Lead Gen Campaign — 300% More Leads" data-src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=800&q=80">
+      <div class="port-thumb">
+        <img src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=800&q=80" alt="Lead Gen Campaign"/>
+        <div class="thumb-lines"></div>
+      </div>
+      <div class="port-overlay">
+        <div class="port-cat">Google Ads</div>
+        <div class="port-title">Lead Gen Campaign — 300% More Leads</div>
+      </div>
+      <div class="port-arrow">↗</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CASE STUDY / STRATEGY -->
+<section id="case">
+  <div class="case-header reveal">
+    <div class="s-eyebrow">How We Think</div>
+    <h2 class="s-title">THE FRAZZO<br>FRAMEWORK.</h2>
+  </div>
+  <div class="case-steps reveal" style="transition-delay:.1s">
+    <div class="case-step"><div class="step-dot">01</div><div class="step-title">ANALYZE</div><p class="step-desc">We dissect your brand, audience, competitors, and market. No assumptions — pure data and insight.</p></div>
+    <div class="case-step"><div class="step-dot">02</div><div class="step-title">STRATEGIZE</div><p class="step-desc">We build a custom content and marketing roadmap — platform by platform, goal by goal, KPI by KPI.</p></div>
+    <div class="case-step"><div class="step-dot">03</div><div class="step-title">CREATE</div><p class="step-desc">We produce, edit, design, and engineer everything — video, ads, web, copy — at speed and scale.</p></div>
+    <div class="case-step"><div class="step-dot">04</div><div class="step-title">LAUNCH</div><p class="step-desc">We deploy across channels with precision targeting, A/B testing, and full-funnel tracking from day one.</p></div>
+    <div class="case-step"><div class="step-dot">05</div><div class="step-title">SCALE</div><p class="step-desc">We monitor, optimize, iterate, and scale. Continuous improvement until the numbers speak for themselves.</p></div>
+  </div>
+</section>
+
+<!-- ADS & LEADS -->
+<section id="ads">
+  <div class="ads-inner">
+    <div class="ads-left reveal">
+      <div class="s-eyebrow">Ads & Lead Generation</div>
+      <h2 class="s-title">WE MAKE YOUR<br>ADS PRINT.</h2>
+      <p class="ads-body">We help brands <strong>generate high-quality leads</strong> and maximize ad spend through creative strategy and data-backed execution. From Google Search to Meta Reels — we run it all.</p>
+      <p class="ads-body">Our AI-powered ad creatives combined with <strong>precision audience targeting</strong> consistently deliver 3–5× ROAS for our clients.</p>
+      <div class="ads-metrics">
+        <div class="ads-metric"><div class="metric-val">4.7×</div><div class="metric-lbl">Average ROAS</div></div>
+        <div class="ads-metric"><div class="metric-val">300%</div><div class="metric-lbl">More Leads</div></div>
+        <div class="ads-metric"><div class="metric-val">60d</div><div class="metric-lbl">To See Results</div></div>
+        <div class="ads-metric"><div class="metric-val">24/7</div><div class="metric-lbl">Campaign Monitoring</div></div>
+      </div>
+    </div>
+    <div class="ads-right reveal" style="transition-delay:.15s">
+      <!-- Free Unsplash image showing digital marketing / leads dashboard -->
+      <div class="ads-img-wrap">
+        <img src="https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=800&q=80" alt="Lead Generation Dashboard"/>
+        <div class="ads-img-overlay"></div>
+        <div class="ads-badge">
+          <div class="ads-badge-val">+300%</div>
+          <div class="ads-badge-lbl">Lead Increase</div>
+        </div>
+      </div>
+      <div class="ads-platform-bar">
+        <div class="ads-visual-title">// PLATFORM PERFORMANCE</div>
+        <div class="ad-platform"><div class="ap-icon">📊</div><div class="ap-name">Google Ads</div><div class="ap-bar-wrap"><div class="ap-bar b1"></div></div><div class="ap-roas">4.8×</div></div>
+        <div class="ad-platform"><div class="ap-icon">📘</div><div class="ap-name">Meta Ads</div><div class="ap-bar-wrap"><div class="ap-bar b2"></div></div><div class="ap-roas">3.9×</div></div>
+        <div class="ad-platform"><div class="ap-icon">🎵</div><div class="ap-name">TikTok Ads</div><div class="ap-bar-wrap"><div class="ap-bar b3"></div></div><div class="ap-roas">5.1×</div></div>
+        <div class="ad-platform"><div class="ap-icon">📸</div><div class="ap-name">Instagram Ads</div><div class="ap-bar-wrap"><div class="ap-bar b4"></div></div><div class="ap-roas">3.2×</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testi-head reveal">
+    <div class="s-eyebrow">Social Proof</div>
+    <h2 class="s-title">CLIENTS WHO<br>SAW RESULTS.</h2>
+  </div>
+  <div class="testi-grid reveal" style="transition-delay:.1s">
+    <div class="testi-card">
+      <div class="testi-top"><div class="t-stars">★★★★★</div><div class="t-quote-mark">"</div></div>
+      <p class="t-body">Frazzo Media's short-form content <strong>went viral in week one</strong>. We hit 2M organic views and saw a 40% spike in sales. Best investment we made this year.</p>
+      <div class="t-author"><div class="t-ava ta1">JM</div><div><div class="t-name">James Mitchell</div><div class="t-role">Founder, StyleCo USA</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-top"><div class="t-stars">★★★★★</div><div class="t-quote-mark">"</div></div>
+      <p class="t-body">Our Google Ads ROAS went from 1.2× to <strong>4.7× in just 60 days.</strong> The Frazzo team knows exactly how to make ads that convert, not just look good.</p>
+      <div class="t-author"><div class="t-ava ta2">SR</div><div><div class="t-name">Sarah Reynolds</div><div class="t-role">CMO, TechLaunch Inc.</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-top"><div class="t-stars">★★★★★</div><div class="t-quote-mark">"</div></div>
+      <p class="t-body">The website and Figma designs were <strong>beyond what I imagined.</strong> Modern, fast, and our bounce rate dropped 40%. Frazzo just gets it at a different level.</p>
+      <div class="t-author"><div class="t-ava ta3">DH</div><div><div class="t-name">Daniel Hayes</div><div class="t-role">CEO, Nexora Digital</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section id="contact">
+  <div class="cta-orb"></div>
+  <div class="cta-grid"></div>
+  <div class="s-eyebrow cta-eyebrow reveal">Let's Build Something</div>
+  <h2 class="cta-title reveal" style="transition-delay:.1s"><span class="grad">READY TO<br>GO VIRAL?</span></h2>
+  <p class="cta-sub reveal" style="transition-delay:.2s">Drop your email and we'll hit you back within 24 hours to discuss your project, goals, and how Frazzo Media can help you win.</p>
+  <div class="cta-form reveal" style="transition-delay:.3s">
+    <input type="email" placeholder="your@email.com"/>
+    <button type="button">Let's Talk →</button>
+  </div>
+  <div class="cta-socials reveal" style="transition-delay:.4s">
+    <a href="mailto:hello@frazzomedia.com" class="cta-social">✉ Email Us</a>
+    <a href="https://instagram.com/frazzomedia" class="cta-social" target="_blank">📸 Instagram</a>
+    <a href="https://wa.me/1234567890" class="cta-social" target="_blank">💬 WhatsApp</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-brand">
+    <img class="foot-logo-img" src="frazzo-logo.png" alt="Frazzo"/>
+    <div class="foot-logo">FRAZZO<span class="dot">.</span></div>
+  </div>
+  <ul class="foot-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#case">Strategy</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="foot-copy">© 2025 FRAZZO MEDIA</div>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function tick(){cur.style.left=mx+'px';cur.style.top=my+'px';rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(tick);})();
+
+// PRELOADER
+const bar=document.getElementById('preBar'),count=document.getElementById('preCount'),pre=document.getElementById('preloader');
+let current=0,phase=0;
+const speeds=[{to:30,speed:18},{to:60,speed:25},{to:85,speed:35},{to:100,speed:20}];
+function runBar(){
+  if(phase>=speeds.length)return;
+  const{to,speed}=speeds[phase];
+  if(current<to){current+=.8;bar.style.width=current+'%';count.textContent=Math.floor(current)+'%';setTimeout(runBar,speed);}
+  else{phase++;setTimeout(runBar,100);}
+}
+setTimeout(runBar,800);
+setTimeout(()=>{
+  bar.style.width='100%';count.textContent='100%';
+  setTimeout(()=>{
+    pre.classList.add('pre-exit');
+    setTimeout(()=>{
+      pre.style.display='none';
+      document.body.classList.remove('loading');
+      document.querySelectorAll('.hero .reveal').forEach((el,i)=>setTimeout(()=>el.classList.add('in'),200+i*130));
+    },800);
+  },300);
+},3800);
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>40));
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:0.1});
+document.querySelectorAll('.reveal:not(.hero .reveal)').forEach(el=>obs.observe(el));
+
+// PORT TABS
+document.querySelectorAll('.port-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{document.querySelectorAll('.port-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');});
+});
+
+// MODAL LIGHTBOX
+const modal=document.getElementById('modal');
+const modalContent=document.getElementById('modalContent');
+const modalCat=document.getElementById('modalCat');
+const modalTitle=document.getElementById('modalTitle');
+
+document.querySelectorAll('.port-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    const type=item.dataset.type;
+    const cat=item.dataset.cat;
+    const title=item.dataset.title;
+    modalCat.textContent=cat;
+    modalTitle.textContent=title;
+    if(type==='image'){
+      modalContent.innerHTML=`<img class="modal-img" src="${item.dataset.src}" alt="${title}"/>`;
+    } else if(type==='video'){
+      modalContent.innerHTML=`<iframe class="modal-video" src="${item.dataset.video}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    }
+    modal.classList.add('open');
+    document.body.style.overflow='hidden';
+  });
+});
+
+function closeModal(){
+  modal.classList.remove('open');
+  modalContent.innerHTML='';
+  document.body.style.overflow='';
+}
+document.getElementById('modalClose').addEventListener('click',closeModal);
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
